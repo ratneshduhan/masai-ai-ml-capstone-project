@@ -57,3 +57,14 @@ Logistic regression confusion matrix (test set):
 - XGBoost: training ROC AUC 0.8993, cross-validated 0.7599, gap 0.1394. This suggests overfitting.
 
 A gap above 0.05 is treated as a sign of overfitting.
+
+## Tuning
+
+Scoring metric: ROC AUC. It measures how well refund orders are ranked above the others without depending on a threshold, which is chosen separately by cost.
+
+| model | combinations | best_params_ | CV AUC | precision | recall | F1 | test ROC AUC |
+|---|---|---|---|---|---|---|---|
+| Random forest | 9 | {'max_depth': 6, 'min_samples_leaf': 20} | 0.766 | 1.0 | 0.1765 | 0.3 | 0.7797 |
+| XGBoost | 10 | {'subsample': 0.85, 'n_estimators': 200, 'max_depth': 2, 'learning_rate': 0.03} | 0.7767 | 0.9474 | 0.2118 | 0.3462 | 0.7928 |
+
+Champion: tuned XGBoost, picked by cross-validated score, not test score.

@@ -1,13 +1,13 @@
-from sklearn.model_selection import StratifiedKFold, cross_val_score
-from sklearn.linear_model import LogisticRegression
+import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
-from xgboost import XGBClassifier
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score,
                              precision_score, recall_score, roc_auc_score)
+from sklearn.model_selection import (GridSearchCV, RandomizedSearchCV, StratifiedKFold,
+                                     cross_val_score, train_test_split)
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-import pandas as pd
-from sklearn.model_selection import train_test_split
+from xgboost import XGBClassifier
 
 from src.data import md_table
 
@@ -72,8 +72,6 @@ def baselines(X_train, X_test, y_train, y_test):
     ])
     write_section("Baselines", body)
     print(body)
-    
-    CV = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 
 
 def make_models():
@@ -107,6 +105,36 @@ def compare_models(X_train, X_test, y_train, y_test):
     write_section("Model comparison", body)
     print(body)
 
+
+def tune(X_train, X_test, y_train, y_test):
+    rf = GridSearchCV(
+        RandomForestClassifier(n_estimators=300, oob_score=True, random_state=42),
+        {"max_depth": [4, 6, 10], "min_samples_leaf": [1, 5, 20]},
+        scoring="roc_auc", cv=CV, n_jobs=-1).fit(X_train, y_train)
+    xgb = RandomizedSearchCV(
+        XGBClassifier(eval_metric="logloss", random_state=42),
+        {"n_estimators": [100, 200, 300], "max_depth": [2, 3, 4],
+         "learning_rate": [0.01, 0.03, 0.1], "subsample": [0.7, 0.85, 1.0]},
+        n_iter=10, scoring="roc_auc", cv=CV, random_state=42,
+        n_jobs=-1).fit(X_train, y_train)
+
+    searches = {"Random forest": rf, "XGBoost": xgb}
+    champion = max(searches, key=lambda n: searches[n].best_score_)
+    rows = [[name, len(s.cv_results_["params"]), s.best_params_, round(s.best_score_, 4)]
+            + test_metrics(s.best_estimator_, X_test, y_test)
+            for name, s in searches.items()]
+    body = "\n\n".join([
+        "Scoring metric: ROC AUC. It measures how well refund orders are ranked above the "
+        "others without depending on a threshold, which is chosen separately by cost.",
+        md_table(["model", "combinations", "best_params_", "CV AUC",
+                  "precision", "recall", "F1", "test ROC AUC"], rows),
+        f"Champion: tuned {champion}, picked by cross-validated score, not test score.",
+    ])
+    write_section("Tuning", body)
+    print(body)
+    return searches, champion
+
+
 if __name__ == "__main__":
     df = pd.read_csv("data/processed/orders_model.csv")
     X_train, X_test, y_train, y_test = split_data(df)
@@ -116,6 +144,7 @@ if __name__ == "__main__":
     body = md_table(["part", "orders", "no refund", "refund", "refund rate %"], rows)
     write_section("Train/test split", body)
     print(body)
-    print("Model inputs:", list(X_train.columns))
+
     baselines(X_train, X_test, y_train, y_test)
     compare_models(X_train, X_test, y_train, y_test)
+    searches, champion = tune(X_train, X_test, y_train, y_test)
