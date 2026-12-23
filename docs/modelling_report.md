@@ -43,3 +43,17 @@ Logistic regression confusion matrix (test set):
 | precision | recall | F1 | ROC AUC |
 |---|---|---|---|
 | 0.9 | 0.2118 | 0.3429 | 0.7901 |
+
+## Model comparison
+
+| model | precision | recall | F1 | test ROC AUC | CV AUC mean | CV AUC std |
+|---|---|---|---|---|---|---|
+| Logistic regression | 0.9 | 0.2118 | 0.3429 | 0.7901 | 0.7636 | 0.0245 |
+| Random forest | 0.9412 | 0.1882 | 0.3137 | 0.7181 | 0.7377 | 0.0231 |
+| XGBoost | 0.8333 | 0.2353 | 0.367 | 0.7607 | 0.7599 | 0.0246 |
+
+- Logistic regression: training ROC AUC 0.7867, cross-validated 0.7636, gap 0.0230. This does not suggest serious overfitting.
+- Random forest: training ROC AUC 1.0000, cross-validated 0.7377, gap 0.2623. This suggests overfitting.
+- XGBoost: training ROC AUC 0.8993, cross-validated 0.7599, gap 0.1394. This suggests overfitting.
+
+A gap above 0.05 is treated as a sign of overfitting.

@@ -1,4 +1,7 @@
+from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
+from xgboost import XGBClassifier
 from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score,
                              precision_score, recall_score, roc_auc_score)
 from sklearn.pipeline import make_pipeline
@@ -10,6 +13,7 @@ from src.data import md_table
 
 TARGET = "refund_requested"
 REPORT = "docs/modelling_report.md"
+CV = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 # IDs, text columns (already encoded) and the target are not model inputs.
 DROP = ["order_id", "customer_id", "order_date", "city", "city_tier", "cuisine_category",
         "membership_level", "payment_mode", "weather", "distance_band", "segment", TARGET]
@@ -68,6 +72,40 @@ def baselines(X_train, X_test, y_train, y_test):
     ])
     write_section("Baselines", body)
     print(body)
+    
+    CV = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
+
+def make_models():
+    return {
+        "Logistic regression": make_logreg(),
+        "Random forest": RandomForestClassifier(n_estimators=300, oob_score=True,
+                                                random_state=42),
+        "XGBoost": XGBClassifier(n_estimators=200, max_depth=3, learning_rate=0.05,
+                                 eval_metric="logloss", random_state=42),
+    }
+
+
+def compare_models(X_train, X_test, y_train, y_test):
+    rows, notes = [], []
+    for name, model in make_models().items():
+        scores = cross_val_score(model, X_train, y_train, cv=CV, scoring="roc_auc")
+        model.fit(X_train, y_train)
+        train_auc = roc_auc_score(y_train, model.predict_proba(X_train)[:, 1])
+        gap = train_auc - scores.mean()
+        rows.append([name] + test_metrics(model, X_test, y_test)
+                    + [round(scores.mean(), 4), round(scores.std(), 4)])
+        verdict = "suggests overfitting" if gap > 0.05 else "does not suggest serious overfitting"
+        notes.append(f"- {name}: training ROC AUC {train_auc:.4f}, cross-validated "
+                     f"{scores.mean():.4f}, gap {gap:.4f}. This {verdict}.")
+    body = "\n\n".join([
+        md_table(["model", "precision", "recall", "F1", "test ROC AUC",
+                  "CV AUC mean", "CV AUC std"], rows),
+        "\n".join(notes),
+        "A gap above 0.05 is treated as a sign of overfitting.",
+    ])
+    write_section("Model comparison", body)
+    print(body)
 
 if __name__ == "__main__":
     df = pd.read_csv("data/processed/orders_model.csv")
@@ -80,3 +118,4 @@ if __name__ == "__main__":
     print(body)
     print("Model inputs:", list(X_train.columns))
     baselines(X_train, X_test, y_train, y_test)
+    compare_models(X_train, X_test, y_train, y_test)
