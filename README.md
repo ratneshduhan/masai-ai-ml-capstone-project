@@ -20,6 +20,7 @@ python src/generate_data.py
 python -m src.data
 python -m src.features
 python -m src.eda
+python -m src.segments
 ```
 
 ## Repository layout
