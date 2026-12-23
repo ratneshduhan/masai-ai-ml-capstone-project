@@ -76,6 +76,14 @@ def cleaning_notes(raw, clean):
         "IQR rule. Deleting them would be wrong: most are plausible large orders, and removing "
         "them would bias the data against customers who place big orders.",
         f"- Cleaned shape: {clean.shape[0]} rows, {clean.shape[1]} columns.",
+        "\n## Feature choices",
+        "- distance_band edges (km): 0, 2, 4, 7, 10, infinity (very_short, short, medium, "
+        "long, very_long). Each band includes its upper edge.",
+        "- membership_level_code maps Basic=0, Silver=1, Gold=2. An alphabetical encoding would "
+        "give Basic=0, Gold=1, Silver=2. That puts Gold below Silver and breaks the real order.",
+        "- Features are not scaled here. The scaler is fitted later on the training part only, "
+        "so test-set statistics do not leak into the model. Cleaning and segmentation statistics "
+        "are computed on all rows by design, which is a known simplification.",
     ]
     return "\n".join(lines) + "\n"
 

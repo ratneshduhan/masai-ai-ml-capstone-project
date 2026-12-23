@@ -48,3 +48,8 @@ Raw shape: 4080 rows, 21 columns. Fully duplicated rows: 80.
 - customer_age is filled with the median (41.0), a typical age that is robust to skew.
 - 410 orders are flagged is_high_value_order by the IQR rule. Deleting them would be wrong: most are plausible large orders, and removing them would bias the data against customers who place big orders.
 - Cleaned shape: 4000 rows, 22 columns.
+
+## Feature choices
+- distance_band edges (km): 0, 2, 4, 7, 10, infinity (very_short, short, medium, long, very_long). Each band includes its upper edge.
+- membership_level_code maps Basic=0, Silver=1, Gold=2. An alphabetical encoding would give Basic=0, Gold=1, Silver=2. That puts Gold below Silver and breaks the real order.
+- Features are not scaled here. The scaler is fitted later on the training part only, so test-set statistics do not leak into the model. Cleaning and segmentation statistics are computed on all rows by design, which is a known simplification.
