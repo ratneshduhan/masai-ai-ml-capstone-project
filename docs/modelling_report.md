@@ -26,3 +26,20 @@ K=3 is chosen. It has the highest silhouette score (0.70), and inertia falls sha
 |---|---|---|---|---|
 | train | 3200 | 2858 | 342 | 10.69 |
 | test | 800 | 715 | 85 | 10.62 |
+
+## Baselines
+
+Always predicting 'no refund' gives test accuracy 0.8938.
+
+Accuracy is a poor measure here because a model that never finds a single refund still scores highly on this imbalanced target. Precision, recall, F1 and ROC AUC show how well the refund orders themselves are identified.
+
+Logistic regression confusion matrix (test set):
+
+|  | predicted no refund | predicted refund |
+|---|---|---|
+| actual no refund | 713 | 2 |
+| actual refund | 67 | 18 |
+
+| precision | recall | F1 | ROC AUC |
+|---|---|---|---|
+| 0.9 | 0.2118 | 0.3429 | 0.7901 |
