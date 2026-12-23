@@ -2,8 +2,8 @@
 
 ## Overview
 A care system built on synthetic food-delivery data: data preparation, refund-risk model,
-ticket classification, policy retrieval, a tool-using agent and an API. The data is not real
-Swiggy data.
+ticket classification, policy retrieval, a tool-using agent and an API. It does not use
+real Swiggy or customer data.
 
 ## Setup
 ```bash
@@ -32,4 +32,3 @@ python -m src.eda
 - `docs/`: reports
 
 ## Versions used
-Package versions are pinned in `requirements.txt`.
