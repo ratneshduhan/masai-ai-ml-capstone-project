@@ -21,6 +21,8 @@ python -m src.data
 python -m src.features
 python -m src.eda
 python -m src.segments
+python -m src.train
+python -m src.evaluate
 ```
 
 ## Repository layout
