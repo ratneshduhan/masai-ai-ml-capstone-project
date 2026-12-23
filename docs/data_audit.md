@@ -40,3 +40,11 @@ Raw shape: 4080 rows, 21 columns. Fully duplicated rows: 80.
 | 50% | 18.0 | 3.0 | 312.0 | 3.7 | 35.0 | 49.0 | 4.1 | 41.0 | 588.0 | 13.0 | 298.5 | 0.0 |
 | 75% | 20.0 | 5.0 | 430.0 | 5.4 | 42.0 | 59.0 | 4.4 | 53.0 | 755.0 | 15.0 | 355.0 | 0.0 |
 | max | 23.0 | 9.0 | 8874.0 | 14.0 | 80.0 | 290.0 | 5.0 | 65.0 | 1309.0 | 22.0 | 963.0 | 1.0 |
+
+## Cleaning choices
+- Exact duplicate rows are removed, keeping the first, so no order is counted twice.
+- order_date is parsed with the explicit format %d-%m-%Y so day and month are not swapped.
+- restaurant_rating is filled with the median (4.1). Ratings are bounded, and the median is not pulled by extreme values.
+- customer_age is filled with the median (41.0), a typical age that is robust to skew.
+- 410 orders are flagged is_high_value_order by the IQR rule. Deleting them would be wrong: most are plausible large orders, and removing them would bias the data against customers who place big orders.
+- Cleaned shape: 4000 rows, 22 columns.
